@@ -90,7 +90,7 @@ class CheckoutImprovementsTest extends TestCase
             ->assertOk()
             ->assertSee('Mercato del sabato')
             ->assertSee('Chiuso · Festa patronale')
-            ->assertSee('Aperto')
+            ->assertDontSee('Aperto')
             ->assertSee('google.com/maps', false);
     }
 

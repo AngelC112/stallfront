@@ -20,10 +20,10 @@
                 </div>
 
                 @if (session('status'))
-                    <p class="rounded-xl border border-[#9fcfb4] bg-[#dff0e6] px-4 py-3 text-sm font-semibold text-[#14532d]" role="status">{{ session('status') }}</p>
+                    <p class="rounded-xl border border-ok-200 bg-ok-50 px-4 py-3 text-sm font-semibold text-ok-900" role="status">{{ session('status') }}</p>
                 @endif
                 @if ($errors->any())
-                    <p class="rounded-xl border border-[#8a2a2a] bg-[#fbe3e3] px-4 py-3 text-sm font-semibold text-[#8a2a2a]" role="alert">{{ $errors->first() }}</p>
+                    <p class="rounded-xl border border-alert-800 bg-alert-50 px-4 py-3 text-sm font-semibold text-alert-800" role="alert">{{ $errors->first() }}</p>
                 @endif
 
                 @if ($items->isEmpty())
@@ -53,7 +53,7 @@
                                 <form method="POST" action="{{ route('cart.destroy', ['lineKey' => $item['key']]) }}" class="mt-1">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-xs text-gray-500 underline hover:text-[#8a2a2a]">{{ __('Rimuovi') }}</button>
+                                    <button type="submit" class="text-xs text-gray-500 underline hover:text-alert-800">{{ __('Rimuovi') }}</button>
                                 </form>
                             </div>
 

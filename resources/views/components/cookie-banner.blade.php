@@ -1,8 +1,8 @@
-{{-- Banner cookie: Rifiuta, Personalizza e Accetta hanno la stessa evidenza. Prima della scelta si usano solo cookie tecnici. --}}
+{{-- Banner cookie: Rifiuta e Accetta hanno la stessa evidenza, Personalizza è un link. Prima della scelta si usano solo cookie tecnici. --}}
 <div id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-banner-title" hidden
      class="fixed inset-x-0 bottom-0 z-50 border-t border-gray-300 bg-white p-4 shadow-2xl">
     <div class="mx-auto max-w-3xl space-y-3">
-        <h2 id="cookie-banner-title" class="text-base font-bold text-gray-900">{{ __('Cookie') }}</h2>
+        <h2 id="cookie-banner-title" class="sr-only">{{ __('Cookie') }}</h2>
         <p class="text-sm text-gray-700">
             {{ __('Usiamo cookie tecnici, necessari al funzionamento del sito. Non usiamo altri cookie senza il tuo consenso. Leggi la') }} <a href="{{ route('legal.cookies') }}" class="underline">{{ __('Cookie Policy') }}</a>.
         </p>
@@ -22,10 +22,12 @@
             </label>
         </div>
 
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <button type="button" id="cookie-reject" class="min-h-11 rounded-xl border border-gray-700 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-100">{{ __('Rifiuta') }}</button>
-            <button type="button" id="cookie-customize" class="min-h-11 rounded-xl border border-gray-700 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-100">{{ __('Personalizza') }}</button>
-            <button type="button" id="cookie-accept" class="min-h-11 rounded-xl border border-gray-700 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-100">{{ __('Accetta') }}</button>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+            <button type="button" id="cookie-customize" class="min-h-11 self-start px-1 text-sm font-semibold text-gray-700 underline hover:text-gray-900 sm:mr-auto sm:self-auto">{{ __('Personalizza') }}</button>
+            <div class="grid grid-cols-2 gap-2 sm:w-80">
+                <button type="button" id="cookie-reject" class="min-h-11 rounded-xl border border-gray-700 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-100">{{ __('Rifiuta') }}</button>
+                <button type="button" id="cookie-accept" class="min-h-11 rounded-xl border border-gray-700 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-100">{{ __('Accetta') }}</button>
+            </div>
         </div>
     </div>
 </div>
@@ -70,13 +72,13 @@
             return;
         }
         saveConsent(document.getElementById('cookie-statistics').checked, document.getElementById('cookie-marketing').checked);
-        customizeButton.textContent = 'Personalizza';
+        customizeButton.textContent = @js(__('Personalizza'));
     });
 
     window.openCookieSettings = function () {
         customizing = false;
         preferences.hidden = true;
-        customizeButton.textContent = 'Personalizza';
+        customizeButton.textContent = @js(__('Personalizza'));
         open();
     };
 

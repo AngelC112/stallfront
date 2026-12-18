@@ -39,7 +39,7 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <label for="remember" class="flex items-center gap-2 text-sm text-gray-700">
                 <input id="remember" name="remember" type="checkbox"
                        class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500" />

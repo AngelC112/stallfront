@@ -18,10 +18,10 @@
             <main id="contenuto" class="space-y-5">
                 <h1 class="sr-only">{{ \App\Models\Setting::get('store.name', config('app.name')) }}</h1>
                 @if (session('status'))
-                    <p class="rounded-xl border border-[#9fcfb4] bg-[#dff0e6] px-4 py-3 text-sm font-semibold text-[#14532d]" role="status">{{ session('status') }}</p>
+                    <p class="rounded-xl border border-ok-200 bg-ok-50 px-4 py-3 text-sm font-semibold text-ok-900" role="status">{{ session('status') }}</p>
                 @endif
                 @if ($errors->any())
-                    <p class="rounded-xl border border-[#8a2a2a] bg-[#fbe3e3] px-4 py-3 text-sm font-semibold text-[#8a2a2a]" role="alert">{{ $errors->first() }}</p>
+                    <p class="rounded-xl border border-alert-800 bg-alert-50 px-4 py-3 text-sm font-semibold text-alert-800" role="alert">{{ $errors->first() }}</p>
                 @endif
 
                 {{-- Prossimo ritiro --}}
@@ -101,34 +101,36 @@
                                         @if ($cover)
                                             <img src="{{ $cover }}" alt="{{ $product->name }}" width="800" height="600" loading="lazy" decoding="async" @class(['h-full w-full object-cover', 'opacity-60' => $state['soldOut']]) />
                                         @else
-                                            <span class="flex h-full items-center justify-center text-sm text-gray-500">{{ __('Foto prodotto') }}</span>
+                                            <span class="flex h-full items-center justify-center text-brand-300">
+                                                <x-photo-placeholder class="h-14 w-14 sm:h-16 sm:w-16" />
+                                            </span>
                                         @endif
                                         @if ($state['soldOut'])
                                             <span class="absolute left-2 top-2 rounded-full bg-gray-500 px-3 py-1 text-xs font-bold text-white">{{ __('Esaurito') }}</span>
                                         @elseif ($state['offSeasonDays'] > 0)
-                                            <span class="absolute left-2 top-2 rounded-full bg-[#ede9fb] px-3 py-1 text-xs font-bold text-[#3b2f73]">{{ __('Fuori stagione') }}</span>
+                                            <span class="absolute left-2 top-2 rounded-full bg-saffron-light px-3 py-1 text-xs font-bold text-gray-900">{{ __('Fuori stagione') }}</span>
                                         @elseif ($state['lowStock'])
                                             <span class="absolute left-2 top-2 rounded-full bg-apricot px-3 py-1 text-xs font-bold text-gray-900">{{ __('Ultimi :available_stock pezzi', ['available_stock' => $product->available_stock]) }}</span>
                                         @endif
                                     </a>
                                     <div class="flex flex-1 flex-col p-3 sm:p-4">
-                                        <a href="{{ $productUrl }}" class="text-base text-gray-900 hover:text-brand-600 sm:text-lg">{{ $product->name }}</a>
+                                        @php
+                                            // Solo le eccezioni: un prodotto ordinabile senza note non ha bisogno di dirlo.
+                                            $note = match (true) {
+                                                $state['soldOut'] => __('Torna presto disponibile'),
+                                                ! $state['orderable'] => __('Non ordinabile in questo periodo'),
+                                                $state['offSeasonDays'] > 0 => __('Pronto in :off_season_days giorni', ['off_season_days' => $state['offSeasonDays']]),
+                                                (bool) $product->has_variants => __('Varianti a scelta'),
+                                                default => null,
+                                            };
+                                        @endphp
+                                        <a href="{{ $productUrl }}" class="text-base font-semibold text-gray-900 hover:text-brand-600 sm:text-lg">{{ $product->name }}</a>
                                         <p class="text-lg font-bold text-brand-600">{{ \App\Support\Format::money($product->price_cents) }}</p>
-                                        <p class="mb-3 text-sm text-gray-500">
-                                            @if ($state['soldOut'])
-                                                {{ __('Torna presto disponibile') }}
-                                            @elseif (! $state['orderable'])
-                                                {{ __('Non ordinabile in questo periodo') }}
-                                            @elseif ($state['offSeasonDays'] > 0)
-                                                {{ __('Pronto in :off_season_days giorni', ['off_season_days' => $state['offSeasonDays']]) }}
-                                            @elseif ($product->has_variants)
-                                                {{ __('Varianti a scelta') }}
-                                            @else
-                                                {{ __('Disponibile') }}
-                                            @endif
-                                        </p>
+                                        @if ($note)
+                                            <p class="text-sm text-gray-500">{{ $note }}</p>
+                                        @endif
 
-                                        <div class="mt-auto">
+                                        <div class="mt-auto pt-3">
                                             @if ($state['soldOut'])
                                                 <a href="{{ $productUrl }}" class="btn-secondary w-full text-base">{{ __('Avvisami') }}</a>
                                             @elseif (! $state['orderable'])
@@ -158,9 +160,9 @@
 
             {{-- Carrello di lato (computer) --}}
             <aside class="hidden lg:sticky lg:top-6 lg:block" aria-label="{{ __('Carrello') }}">
-                <div class="rounded-2xl border border-gray-200 bg-white p-5">
-                    <h2 class="text-lg font-bold text-gray-900">{{ trans_choice('Carrello · :count prodotto|Carrello · :count prodotti', $cart['count']) }}</h2>
-                    @if ($hasCart)
+                @if ($hasCart)
+                    <div class="rounded-2xl border border-gray-200 bg-white p-5">
+                        <h2 class="text-lg font-bold text-gray-900">{{ trans_choice('Carrello · :count prodotto|Carrello · :count prodotti', $cart['count']) }}</h2>
                         <ul class="mt-3 divide-y divide-gray-200">
                             @foreach ($cart['items'] as $item)
                                 <li class="flex items-start justify-between gap-3 py-3">
@@ -180,10 +182,10 @@
                         </div>
                         <p class="mt-3 text-sm text-gray-500">{{ __('Si paga al ritiro.') }}</p>
                         <a href="{{ route('cart.index') }}" class="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-apricot px-4 text-base font-bold text-gray-900 hover:brightness-95">{{ __('Vedi carrello') }}</a>
-                    @else
-                        <p class="mt-3 text-sm text-gray-500">{{ __('Il carrello è vuoto. Aggiungi i prodotti che vuoi ritirare.') }}</p>
-                    @endif
-                </div>
+                    </div>
+                @else
+                    <p class="rounded-2xl border border-gray-200 bg-white px-5 py-4 text-sm text-gray-500">{{ __('Il carrello è vuoto.') }}</p>
+                @endif
             </aside>
         </div>
 
