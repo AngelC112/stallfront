@@ -12,18 +12,19 @@
         <x-pwa-head />
     </head>
     <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-canvas">
-            <div class="mb-4 flex w-full justify-end px-4 sm:absolute sm:right-4 sm:top-4 sm:mb-0 sm:w-auto">
-                <x-locale-switcher compact />
-            </div>
-            <div>
-                <a href="{{ route('home') }}" class="block text-center text-2xl font-bold uppercase text-brand-600">
-					{{ \App\Models\Setting::get('store.name', config('app.name')) }}
-				</a>
-            </div>
+        <div class="flex min-h-screen flex-col items-center bg-canvas px-4 py-6 sm:justify-center">
+            <div class="w-full sm:max-w-md">
+                @unless (request()->routeIs('setup.*'))
+                    <a href="{{ route('home') }}" class="mb-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">← {{ __('Torna alla vetrina') }}</a>
+                @endunless
+                <div class="flex items-center justify-between gap-3">
+                    <a href="{{ route('home') }}" class="min-w-0 break-words text-xl font-bold uppercase leading-tight text-brand-600 sm:text-2xl">{{ \App\Models\Setting::get('store.name', config('app.name')) }}</a>
+                    <x-locale-switcher compact />
+                </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-6 bg-white border border-gray-200 overflow-hidden sm:rounded-2xl">
-                {{ $slot }}
+                <div class="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white px-6 py-6">
+                    {{ $slot }}
+                </div>
             </div>
         </div>
         <x-site-footer />

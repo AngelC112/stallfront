@@ -44,7 +44,7 @@ class LegalPagesTest extends TestCase
             ->assertSee(route('legal.terms'), false);
     }
 
-    public function test_cookie_banner_offers_three_equal_choices(): void
+    public function test_cookie_banner_gives_reject_and_accept_equal_weight(): void
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
 
@@ -52,9 +52,9 @@ class LegalPagesTest extends TestCase
             $this->assertStringContainsString('id="'.$id.'"', $html);
         }
 
-        // Stessa classe grafica per le tre scelte: nessuna è messa in evidenza.
-        preg_match_all('/<button type="button" id="cookie-(?:reject|customize|accept)" class="([^"]+)"/', $html, $matches);
-        $this->assertCount(3, $matches[1]);
+        // Rifiuta e Accetta hanno la stessa classe grafica: nessuno dei due è messo in evidenza.
+        preg_match_all('/<button type="button" id="cookie-(?:reject|accept)" class="([^"]+)"/', $html, $matches);
+        $this->assertCount(2, $matches[1]);
         $this->assertCount(1, array_unique($matches[1]));
     }
 

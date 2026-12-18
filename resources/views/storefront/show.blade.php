@@ -10,9 +10,9 @@
     <body class="bg-canvas text-gray-900 antialiased">
         <x-store-header :cart-count="$cartCount" />
 
-        <main id="contenuto" class="mx-auto max-w-6xl px-4 py-5 sm:px-5 sm:py-6">
+        <main id="contenuto" class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
             @if (session('status'))
-                <p class="mb-5 rounded-xl bg-emerald-100 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('status') }}</p>
+                <p class="mb-5 rounded-xl border border-ok-200 bg-ok-50 px-4 py-3 text-sm font-semibold text-ok-900" role="status">{{ session('status') }}</p>
             @endif
 
             @php
@@ -22,16 +22,16 @@
                 $lowStockThreshold = (int) ($product->low_stock_threshold ?: 3);
             @endphp
 
-            <div class="mb-5 text-sm text-slate-500">
-                <a href="{{ route('home') }}" class="hover:text-slate-700">{{ __('Home') }}</a>
+            <div class="mb-5 text-sm text-gray-500">
+                <a href="{{ route('home') }}" class="hover:text-gray-700">{{ __('Home') }}</a>
                 <span class="mx-2">/</span>
                 @if ($product->category?->is_active)
-                    <a href="{{ route('storefront.category', ['category' => $product->category]) }}" class="hover:text-slate-700">{{ $product->category->name }}</a>
+                    <a href="{{ route('storefront.category', ['category' => $product->category]) }}" class="hover:text-gray-700">{{ $product->category->name }}</a>
                 @else
                     <span>{{ $product->category?->name ?? __('Catalogo') }}</span>
                 @endif
                 <span class="mx-2">/</span>
-                <span class="text-slate-800">{{ $product->name }}</span>
+                <span class="text-gray-800">{{ $product->name }}</span>
             </div>
 
             <div
@@ -120,9 +120,9 @@
                 @keydown.window.right.prevent="if (lightboxOpen) moveImage(1)"
                 @keydown.window.left.prevent="if (lightboxOpen) moveImage(-1)"
             >
-                <div class="min-w-0 rounded-2xl border border-brand-200 bg-brand-100 p-3 sm:rounded-[1.5rem] sm:p-4">
+                <div class="min-w-0">
                     @if ($primaryImage)
-                        <div class="relative flex aspect-[4/3] max-h-[560px] items-center justify-center overflow-hidden rounded-xl bg-white/40 sm:aspect-[5/4] lg:aspect-[4/3]">
+                        <div class="relative flex aspect-[4/3] max-h-[560px] items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-white sm:aspect-[5/4] lg:aspect-[4/3]">
                             <button type="button" @click="openLightbox()" aria-label="{{ __('Apri immagine a tutto schermo') }}" title="{{ __('Apri immagine a tutto schermo') }}" class="flex h-full w-full cursor-zoom-in items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
                                 <img x-bind:src="selectedImage" src="{{ $primaryImage }}" x-bind:alt="images.find((image) => image.url === selectedImage)?.alt || productName" width="1200" height="900" fetchpriority="high" class="h-full w-full object-contain" />
                             </button>
@@ -132,8 +132,8 @@
                             @endif
                         </div>
                     @else
-                        <div class="flex aspect-[4/3] items-center justify-center rounded-xl bg-white/40 text-sm font-medium text-brand-600">
-                            {{ __('Nessuna foto disponibile') }}
+                        <div class="flex aspect-[4/3] items-center justify-center rounded-2xl bg-brand-100 text-brand-300">
+                            <x-photo-placeholder class="h-24 w-24" />
                         </div>
                     @endif
 
@@ -169,16 +169,15 @@
                 <div class="min-w-0 pt-1 sm:pt-2">
                     <h1 class="mt-2 break-words text-3xl font-black text-gray-900 sm:text-4xl lg:text-5xl">{{ $product->name }}</h1>
                     @if ($product->short_description)
-                        <p class="mt-3 text-sm text-slate-600 sm:text-base">{{ $product->short_description }}</p>
+                        <p class="mt-3 text-sm text-gray-600 sm:text-base">{{ $product->short_description }}</p>
                     @endif
                     <div class="mt-4 text-3xl font-black text-gray-900 sm:text-4xl"><span x-text="formatPrice(selectedVariant()?.priceCents ?? basePriceCents)">{{ \App\Support\Format::money($product->price_cents) }}</span></div>
 
                     @if ($product->track_stock)
-                        <div class="mt-5 inline-flex rounded-xl bg-red-100 px-3 py-1 text-sm font-semibold text-red-700" x-show="isSoldOut()">{{ __('Esaurito') }}</div>
-                        <div class="mt-5 inline-flex rounded-xl bg-[#f3d8a9] px-3 py-1 text-sm font-semibold text-[#5a430d]" x-show="!isSoldOut() && selectedAvailableStock() <= lowStockThreshold">
+                        <div class="mt-5 inline-flex rounded-full bg-gray-500 px-3 py-1 text-sm font-bold text-white" x-show="isSoldOut()">{{ __('Esaurito') }}</div>
+                        <div class="mt-5 inline-flex rounded-full bg-apricot px-3 py-1 text-sm font-bold text-gray-900" x-show="!isSoldOut() && selectedAvailableStock() <= lowStockThreshold">
                             {{ __('Ultimi') }} <span class="mx-1" x-text="selectedAvailableStock()">{{ $availableStock }}</span> {{ __('pezzi') }}
                         </div>
-                        <div class="mt-5 inline-flex rounded-xl bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-700" x-show="!isSoldOut() && selectedAvailableStock() > lowStockThreshold">{{ __('Disponibile') }}</div>
                     @endif
 
                     @if ($optionGroups->isNotEmpty())
@@ -213,9 +212,9 @@
                     @endif
 
                     @if ($product->description)
-                        <div class="mt-6 rounded-xl border border-gray-200 bg-canvas p-4 sm:mt-8">
-                            <h2 class="text-sm font-bold uppercase tracking-[0.16em] text-slate-500">{{ __('Descrizione') }}</h2>
-                            <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $product->description }}</p>
+                        <div class="mt-6 sm:mt-8">
+                            <h2 class="text-base font-semibold text-gray-900">{{ __('Descrizione') }}</h2>
+                            <p class="mt-2 whitespace-pre-line text-base leading-7 text-gray-700">{{ $product->description }}</p>
                         </div>
                     @endif
 
@@ -224,7 +223,7 @@
                         <input type="hidden" name="variant_id" x-bind:value="selectedVariantId || ''">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
                             <div class="w-full sm:w-auto">
-                                <label for="product-quantity" class="block text-sm font-medium text-slate-700">{{ __('Quantità') }}</label>
+                                <label for="product-quantity" class="block text-sm font-medium text-gray-700">{{ __('Quantità') }}</label>
                                 <div class="mt-1 inline-flex h-12 items-center rounded-xl border border-brand-200 bg-white">
                                     <button type="button" @click="decrementQuantity()" :disabled="quantity <= 1" aria-label="{{ __('Diminuisci quantità') }}" title="{{ __('Diminuisci quantità') }}" class="inline-flex h-11 w-11 items-center justify-center text-xl font-semibold text-brand-600 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40">−</button>
                                     <input id="product-quantity" type="number" name="quantity" min="1" x-bind:max="maximumQuantity()" required x-model.number="quantity" @change="normalizeQuantity()" class="h-11 w-16 border-0 bg-transparent px-1 text-center text-base font-semibold text-gray-900 focus:ring-0">
@@ -235,14 +234,14 @@
                                 {{ __('Aggiungi al carrello') }} · <span class="ml-1" x-text="formatPrice((selectedVariant()?.priceCents ?? basePriceCents) * quantity)">{{ \App\Support\Format::money($product->price_cents) }}</span>
                             </button>
                             @if ($product->track_stock)
-                                <p x-show="isSoldOut()" class="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ __('Questa variante è esaurita.') }}</p>
+                                <p x-show="isSoldOut()" class="rounded-xl bg-alert-50 px-4 py-3 text-sm font-medium text-alert-800">{{ __('Questa variante è esaurita.') }}</p>
                             @endif
                         </div>
                         @error('variant_id')
-                            <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
+                            <p class="mt-2 text-sm text-alert-800">{{ $message }}</p>
                         @enderror
                         @error('quantity')
-                            <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
+                            <p class="mt-2 text-sm text-alert-800">{{ $message }}</p>
                         @enderror
                     </form>
 
@@ -256,10 +255,10 @@
                                 <button type="submit" class="rounded-xl border border-brand-600 px-4 py-3 text-sm font-bold text-brand-600 hover:bg-brand-50">{{ __('Avvisami') }}</button>
                             </div>
                             @error('email')
-                                <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
+                                <p class="mt-2 text-sm text-alert-800">{{ $message }}</p>
                             @enderror
                             @error('variant_id')
-                                <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
+                                <p class="mt-2 text-sm text-alert-800">{{ $message }}</p>
                             @enderror
                         </form>
                     @endif
